@@ -1,29 +1,26 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 app = FastAPI()
 
 class Item(BaseModel):
-    name:str
-    price:float
+    name: str
+    price: float = Field(gt=0)
 
-
-Items = []
+items = []
 
 @app.get("/items")
 def get_items():
-    return Items
-
+    return items
 
 @app.post("/items", status_code=201)
 def add_item(item: Item):
-    item.append(item)
+    items.append(item)
     return item
-
 
 @app.get("/items/{item_id}")
 def get_item(item_id: int):
-    if item_id < 0 or item_id >= len(Items):
-        return HTTPException(status_code=404, detail="Mahsulot topilmadi")
-
-    return Items[item_id]
+    if 0 <= item_id < len(items):
+        return items[item_id]
+    return JSONResponse(status_code=404, content={"detail": "Topilmadi"})
